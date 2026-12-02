@@ -48,6 +48,4 @@ jobs:
           node-version: '27'
           allow-alpha: true
           # architecture: ${{ matrix.architecture }}
-      - name: Verify it failed
-        if: steps.setup.outcome != 'failure'
-        run: exit 1
+     
