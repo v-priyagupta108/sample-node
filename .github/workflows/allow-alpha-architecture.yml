@@ -34,10 +34,10 @@ jobs:
           [[ "$(node --version)" == "$EXPECTED" ]]
 
   # Node.js 27 alphas have no macOS x64 tarball and no Windows x86 build, so these should fail.
-  unsupported:
+  test-v7:
     name: test
     runs-on: ubuntu-latest
-    strategy:
+
 
       
     steps:
