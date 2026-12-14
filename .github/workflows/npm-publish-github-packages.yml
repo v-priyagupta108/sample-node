@@ -1,25 +1,65 @@
-name: github Package
-on:
-  push:
+# name: github Package
+# on:
+#   push:
    
-jobs:
+# jobs:
   
-  cache-npm:
+#   cache-npm:
     
-    runs-on: Ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      # - uses: actions/setup-node@v4
-      - uses: priyagupta108/setup-node@test-hashFiles
-        with:
-          node-version: 22
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-          # registry-url: https://npm.pkg.github.com
-      # - name: Initialize NPM with scope
-      #   run: npm init -y --scope ${{ github.repository_owner }}
-      - run: npm ci
+#     runs-on: Ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v5
+#       # - uses: actions/setup-node@v4
+#       - uses: priyagupta108/setup-node@test-hashFiles
+#         with:
+#           node-version: 22
+#           cache: 'npm'
+#           cache-dependency-path: package-lock.json
+#           # registry-url: https://npm.pkg.github.com
+#       # - name: Initialize NPM with scope
+#       #   run: npm init -y --scope ${{ github.repository_owner }}
+#       - run: npm ci
       
-      # - run: npm publish
-      #   env:
-      #     NODE_AUTH_TOKEN: ${{secrets.GIT_TOKEN}}
+#       # - run: npm publish
+#       #   env:
+#       #     NODE_AUTH_TOKEN: ${{secrets.GIT_TOKEN}}
+
+name: Test check-latest (issue 1679)
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / check-latest=${{ matrix.check-latest }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node-version: [26.x]
+        check-latest: [false, true]
+    steps:
+      - name: List cached Node versions on runner image
+        shell: bash
+        run: |
+          echo "RUNNER_TOOL_CACHE=$RUNNER_TOOL_CACHE"
+          ls -1 "$RUNNER_TOOL_CACHE/node" 2>/dev/null || echo "No Node in tool cache"
+
+      - name: Setup Node
+        id: setup
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          check-latest: ${{ matrix.check-latest }}
+
+      - name: Print resolved version
+        shell: bash
+        run: |
+          echo "setup-node output: ${{ steps.setup.outputs.node-version }}"
+          echo "node: $(node -v)"
+          echo "npm:  $(npm -v)"
+          echo "Latest 26.x on nodejs.org:"
+          curl -s https://nodejs.org/dist/index.json \
+            | node -e 'const d=JSON.parse(require("fs").readFileSync(0));console.log(d.find(v=>v.version.startsWith("v26.")).version)'
